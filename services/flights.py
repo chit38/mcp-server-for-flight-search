@@ -147,5 +147,59 @@ class flight_services():
             filtered_offers.append(offer)
 
         return filtered_offers
+    
+    def cheapest_dates(
+            self,
+            origin: str,
+            destination: str,
+            currency_code: str = 'INR',
+            departure_date_range_start: str = None,
+            departure_date_range_end: str = None,
+            duration_of_trip: Optional[int] = None,
+            one_way: Optional[bool] = None,
+            non_stop: Optional[bool] = None,
+    ):
+        url = f"{self.base_url}/v1/shopping/flight-dates"
+
+        access_token = get_access_token()
+        headers = {
+            "Authorization": f"Bearer {access_token}",
+            "X-HTTP-Method-Override": "GET"
+        }
+
+        params = {
+            "origin": origin,
+            "destination": destination,
+            #"currencyCode": currency_code
+        }
+        
+        if one_way is not None:
+            params["oneWay"] = str(one_way).lower()
+
+        if non_stop is not None:
+            params["nonStop"] = str(non_stop).lower()
+
+
+        if departure_date_range_start:
+            if departure_date_range_end:
+                params["departureDate"] = f"{departure_date_range_start},{departure_date_range_end}"
+            else:
+                params["departureDate"] = f"{departure_date_range_start}"
+
+        if not one_way and duration_of_trip != None:
+            params['duration'] = duration_of_trip
+
+        print(params)
+        response = requests.get(url, headers=headers, params=params)
+        print("STATUS:", response.status_code)
+        print("RESPONSE:", response.text)
+        response.raise_for_status()
+
+        data = response.json().get("data", [])
+
+        return data
+
+
+        
 
 

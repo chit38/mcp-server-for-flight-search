@@ -1,14 +1,14 @@
 from services.flights import flight_services
-from typing import Optional, List
+from typing import Optional, List, Dict
 from utils.utils import normalize_flight_offers
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("flightSearchServer")
+#mcp = FastMCP("flightSearchServer")
 
 
 client = flight_services()
 
-@mcp.tool()
+#@mcp.tool()
 def airport_search(keyword: str):
     """
     Search airports from city name or IATA code and Search city name using aiport name or IATA code using Amadeus API.
@@ -26,7 +26,7 @@ def airport_search(keyword: str):
 
     return normalized
 
-@mcp.tool()
+#@mcp.tool()
 def get_flight_results(
     origin: str,
     destination: str,
@@ -78,8 +78,57 @@ def get_flight_results(
 
     return normalized_results
 
+def get_cheapest_dates(
+    origin: str,
+    destination: str,
+    one_way: Optional[bool] = None,
+    non_stop: Optional[bool] = None,
+    departure_date_range_start: Optional[str] = None,
+    departure_date_range_end: Optional[str] = None,
+    currency_code: str = "INR",
+    duration_of_trip: Optional[int] = None,
+) -> List[Dict]:
+    """
+    MCP wrapper for cheapest flight dates search.
+    Returns LLM-friendly sorted results.
+    """
 
-if __name__ == "__main__":
-    mcp.run()
+    raw_results = client.cheapest_dates(
+        origin=origin,
+        destination=destination,
+        one_way=one_way,
+        non_stop=non_stop,
+        departure_date_range_start=departure_date_range_start,
+        departure_date_range_end=departure_date_range_end,
+        currency_code=currency_code,
+        duration_of_trip=duration_of_trip,
+    )
+
+    # Normalize lightly for LLM
+    normalized = []
+
+    for item in raw_results:
+        normalized.append({
+            "origin": item["origin"],
+            "destination": item["destination"],
+            "departure_date": item["departureDate"],
+            "return_date": item.get("returnDate"),
+            "price": float(item["price"]["total"])
+        })
+
+    # Sort cheapest first
+    normalized.sort(key=lambda x: x["price"])
+
+    return normalized
+
+
+
+
+
+
+# if __name__ == "__main__":
+#     mcp.run()
+
+#print(get_cheapest_dates(origin='JFK', destination='LAX', departure_date_range_start='2026-03-01', departure_date_range_end='2026-03-31', one_way=True))
 
 #print(get_flight_results(origin='BOM', destination='DXB', departure_date='2026-03-15'))
