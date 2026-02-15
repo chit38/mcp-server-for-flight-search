@@ -200,6 +200,69 @@ class flight_services():
         return data
 
 
+    def airport_direct_destinations(
+        self,
+        departure_airport_code: str,
+        arrival_country_code: Optional[str] = None
+    ) -> List[Dict]:
+
+        url = f"{self.base_url}/v1/airport/direct-destinations"
+
+        access_token = get_access_token()
+
+        headers = {
+            "Authorization": f"Bearer {access_token}"
+        }
+
+        params = {
+            "departureAirportCode": departure_airport_code
+        }
+
+        if arrival_country_code:
+            params['arrivalCountryCode'] = arrival_country_code
+
+        response = requests.get(url, headers=headers, params=params)
+
+        # Debug helper
+        if response.status_code != 200:
+            print("STATUS:", response.status_code)
+            print("RESPONSE:", response.text)
+
+        response.raise_for_status()
+
+        return response.json().get("data", [])
+    
+    def airline_destinaions(
+            self,
+            airline_code: str,
+            arrival_country_code: Optional[str] = None
+    ):
+        url = f"{self.base_url}/v1/airline/destinations"
+
+        access_token = get_access_token()
+
+        headers = {
+            "Authorization": f"Bearer {access_token}"
+        }
+
+        params = {
+            "airlineCode": airline_code
+        }
+
+        if arrival_country_code:
+            params['arrivalCountryCode'] = arrival_country_code
+
+        
+        response = requests.get(url, headers=headers, params=params)
+
+        # Debug helper
+        if response.status_code != 200:
+            print("STATUS:", response.status_code)
+            print("RESPONSE:", response.text)
+
+        response.raise_for_status()
+
+        return response.json().get("data", [])
         
 
 

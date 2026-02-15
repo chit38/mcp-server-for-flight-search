@@ -3,12 +3,12 @@ from typing import Optional, List, Dict
 from utils.utils import normalize_flight_offers
 from mcp.server.fastmcp import FastMCP
 
-#mcp = FastMCP("flightSearchServer")
+mcp = FastMCP("flightSearchServer")
 
 
 client = flight_services()
 
-#@mcp.tool()
+@mcp.tool()
 def airport_search(keyword: str):
     """
     Search airports from city name or IATA code and Search city name using aiport name or IATA code using Amadeus API.
@@ -26,7 +26,7 @@ def airport_search(keyword: str):
 
     return normalized
 
-#@mcp.tool()
+@mcp.tool()
 def get_flight_results(
     origin: str,
     destination: str,
@@ -121,14 +121,58 @@ def get_cheapest_dates(
 
     return normalized
 
+@mcp.tool()
+def get_direct_destinations(
+    departure_airport_code: str,
+    arrival_country_code: Optional[str] = None
+) -> List[Dict]:
+    """
+    MCP wrapper for retrieving all nonstop destinations
+    from a given airport.
+    """
 
+    raw_results = client.airport_direct_destinations(
+        departure_airport_code=departure_airport_code,
+        arrival_contry_code=arrival_country_code
+    )
 
+    normalized = []
 
+    for item in raw_results:
+        normalized.append({
+            "destination": item.get("iataCode"),
+            "country": item.get("address", {}).get("countryName"),
+            "cityname":item.get("address", {}).get("cityName")
+        })
 
+    # Sort alphabetically by destination
+    normalized.sort(key=lambda x: x["destination"])
 
-# if __name__ == "__main__":
-#     mcp.run()
+    return normalized
 
-#print(get_cheapest_dates(origin='JFK', destination='LAX', departure_date_range_start='2026-03-01', departure_date_range_end='2026-03-31', one_way=True))
+@mcp.tool()
+def get_airline_destinations(
+        airline_code: str,
+        arrival_country_code: Optional[str] = None
+):
+    '''
+    Function for retrieving all destinations served by an airline. 
+    '''
+    data = client.airline_destinaions(
+        airline_code=airline_code,
+        arrival_country_code=arrival_country_code
+    )
 
-#print(get_flight_results(origin='BOM', destination='DXB', departure_date='2026-03-15'))
+    normalised = []
+
+    for item in data:
+        normalised.append({
+            "destination": item.get("iataCode"),
+            "country": item.get("address", {}).get("countryName"),
+            "cityname":item.get("name"),
+        })
+
+    return normalised
+
+if __name__ == '__main__':
+    mcp.run()
