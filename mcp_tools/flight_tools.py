@@ -3,12 +3,12 @@ from typing import Optional, List, Dict
 from utils.utils import normalize_flight_offers
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("flightSearchServer")
+mcp_app = FastMCP("flightSearchServer")
 
 
 client = flight_services()
 
-@mcp.tool()
+@mcp_app.tool()
 def airport_search(keyword: str):
     """
     Search airports from city name or IATA code and Search city name using aiport name or IATA code using Amadeus API.
@@ -26,8 +26,8 @@ def airport_search(keyword: str):
 
     return normalized
 
-@mcp.tool()
-def get_flight_results(
+@mcp_app.tool()
+def get_flight_search_results(
     origin: str,
     destination: str,
     departure_date: str,
@@ -50,7 +50,7 @@ def get_flight_results(
     excluded_airlines: Optional[List[str]] = None,
 ):
     """
-    Searched files according to given filters. 
+    Search flights between orgin and destinations according to given filters. 
     """
 
     # Step 1: Call API service
@@ -121,7 +121,7 @@ def get_cheapest_dates(
 
     return normalized
 
-@mcp.tool()
+@mcp_app.tool()
 def get_direct_destinations(
     departure_airport_code: str,
     arrival_country_code: Optional[str] = None
@@ -133,7 +133,7 @@ def get_direct_destinations(
 
     raw_results = client.airport_direct_destinations(
         departure_airport_code=departure_airport_code,
-        arrival_contry_code=arrival_country_code
+        arrival_country_code=arrival_country_code
     )
 
     normalized = []
@@ -150,7 +150,7 @@ def get_direct_destinations(
 
     return normalized
 
-@mcp.tool()
+@mcp_app.tool()
 def get_airline_destinations(
         airline_code: str,
         arrival_country_code: Optional[str] = None
@@ -175,4 +175,19 @@ def get_airline_destinations(
     return normalised
 
 if __name__ == '__main__':
-    mcp.run()
+    mcp_app.run()
+
+# print("Testing Airport search API")
+# print(airport_search('Mumbai'))
+
+# print('\n')
+# print("Testing flight search api")
+# print(get_flight_results('BOM', 'DXB', '2026-04-15'))
+
+# print('\n')
+# print('Testing direct destination API')
+# print(get_direct_destinations('BOM', 'IN'))
+
+# print('\n')
+# print('Testing Airline destination API')
+# print(get_airline_destinations('AI', 'IN'))

@@ -153,9 +153,9 @@ class flight_services():
             origin: str,
             destination: str,
             currency_code: str = 'INR',
-            departure_date_range_start: str = None,
-            departure_date_range_end: str = None,
-            duration_of_trip: Optional[int] = None,
+            departure_date_range_start: str|None = None,
+            departure_date_range_end: str|None = None,
+            duration_of_trip: Optional[int] | None = None,
             one_way: Optional[bool] = None,
             non_stop: Optional[bool] = None,
     ):
@@ -170,7 +170,7 @@ class flight_services():
         params = {
             "origin": origin,
             "destination": destination,
-            #"currencyCode": currency_code
+            # "currencyCode": currency_code
         }
         
         if one_way is not None:
@@ -187,7 +187,7 @@ class flight_services():
                 params["departureDate"] = f"{departure_date_range_start}"
 
         if not one_way and duration_of_trip != None:
-            params['duration'] = duration_of_trip
+            params['duration'] = str(duration_of_trip)
 
         print(params)
         response = requests.get(url, headers=headers, params=params)
